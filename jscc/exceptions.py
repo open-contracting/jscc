@@ -50,6 +50,10 @@ class RefWarning(JSCCWarning):
     pass
 
 
+class RequiredPropertiesWarning(JSCCWarning):
+    pass
+
+
 class SchemaCodelistsMatchWarning(JSCCWarning):
     pass
 

@@ -22,6 +22,7 @@ from jscc.exceptions import (
     NullTypeWarning,
     ObjectIdWarning,
     RefWarning,
+    RequiredPropertiesWarning,
     SchemaCodelistsMatchWarning,
     SchemaWarning,
 )
@@ -32,6 +33,7 @@ from jscc.testing.checks import (
     validate_codelist_enum,
     validate_object_id,
     validate_ref,
+    validate_required_properties,
     validate_schema_codelists_match,
 )
 from tests import parse, path
@@ -337,3 +339,31 @@ def test_validate_schema_codelists_match_codelist():
         "unused codelists: extra.csv",
     ]
     assert errors == len(records) == 3
+
+
+def test_validate_required_properties():
+    schema = {
+        "required": ["id", "missing"],
+        "properties": {
+            "id": {"type": "string"},
+            "child": {"required": ["name", "code"], "properties": {"name": {}}},
+        },
+    }
+    with pytest.warns(RequiredPropertiesWarning) as caught:
+        errors = validate_required_properties("schema.json", schema)
+
+    assert errors == 2
+    assert [str(w.message) for w in caught] == [
+        'schema.json requires "missing" but does not define it in "properties" at /',
+        'schema.json requires "code" but does not define it in "properties" at /properties/child',
+    ]
+
+
+def test_validate_required_properties_without_properties():
+    with pytest.warns(RequiredPropertiesWarning, match="id"):
+        assert validate_required_properties("schema.json", {"required": ["id"]}) == 1
+
+
+def test_validate_required_properties_known_names():
+    assert validate_required_properties("schema.json", {"required": ["id"], "properties": {"id": False}}) == 0
+    assert validate_required_properties("schema.json", {"properties": {"required": {"type": "string"}}}) == 0

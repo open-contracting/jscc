@@ -104,6 +104,7 @@ from jscc.exceptions import (
     NullTypeWarning,
     ObjectIdWarning,
     RefWarning,
+    RequiredPropertiesWarning,
     SchemaCodelistsMatchWarning,
     SchemaWarning,
 )
@@ -660,6 +661,36 @@ def validate_merge_properties(*args):
                 errors += 1
                 warn(f'{path} sets both "omitWhenMerged" and "wholeListMerge" at {pointer}', MergePropertiesWarning)
 
+        return errors
+
+    return _traverse(block)(*args)
+
+
+def validate_required_properties(*args):
+    """
+    Warn and return the number of required names absent from the same object's "properties".
+
+    This optional convention is stricter than JSON Schema. Use it for schemas that declare each required
+    property locally, rather than across subschemas.
+
+    :returns: the number of errors
+    :rtype: int
+    """
+
+    def block(path, data, pointer):
+        required = data.get("required", [])
+        properties = data.get("properties", {})
+        if not isinstance(required, list) or not isinstance(properties, dict):
+            return 0
+
+        errors = 0
+        for name in required:
+            if isinstance(name, str) and name not in properties:
+                errors += 1
+                warn(
+                    f'{path} requires "{name}" but does not define it in "properties" at {pointer or "/"}',
+                    RequiredPropertiesWarning,
+                )
         return errors
 
     return _traverse(block)(*args)
