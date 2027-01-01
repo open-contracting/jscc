@@ -37,17 +37,17 @@ Added
 
 -  Add support for Python 3.13, 3.14.
 
+Removed
+~~~~~~~~
+
+-  Drop support for Python 3.9.
+
 Fixed
 ~~~~~
 
 -  :meth:`jscc.testing.checks.validate_metadata_presence`: Recognize ``additionalProperties`` and ``propertyNames`` as keywords.
 -  :meth:`jscc.testing.checks.validate_array_items`: Use the new ``ArrayItemsWarning`` warning, instead of the incorrect ``DeepPropertiesWarning`` warning.
 -  Break cycles in recursive schemas.
-
-Removed
-~~~~~~~~
-
--  Drop support for Python 3.9.
 
 0.3.0 (2024-09-15)
 ------------------
@@ -139,15 +139,15 @@ Changed
 0.1.1 (2023-04-19)
 ------------------
 
-Fixed
-~~~~~
-
--  :meth:`jscc.testing.checks.get_empty_files` correctly returns JSON files that are whitespace only.
-
 Removed
 ~~~~~~~
 
 -  Drop support for Python 3.6.
+
+Fixed
+~~~~~
+
+-  :meth:`jscc.testing.checks.get_empty_files` correctly returns JSON files that are whitespace only.
 
 0.1.0 (2022-10-28)
 ------------------
